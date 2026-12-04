@@ -1,6 +1,8 @@
 # .NET build bestanden
 **/bin/
 **/obj/
+**/node_modules/
+frontend/dist/
 
 # Visual Studio / VS Code lokale bestanden
 .vs/

@@ -79,7 +79,22 @@ http://localhost:5140/swagger
 
 Met Swagger kunnen de endpoints handmatig getest worden.
 
-## 5. API-endpoints
+## 5. Frontend starten
+
+Open een aparte terminal in de map `frontend` naast `PortfolioApi`.
+
+Voer de eerste keer uit:
+
+```text
+npm install
+npm run dev
+```
+
+Open daarna de URL die Vite in de terminal toont. De Vite-proxy verwijst
+API-verzoeken door naar `http://localhost:5140`; start de API daarom ook
+als je de API-koppeling gebruikt.
+
+## 6. API-endpoints
 
 ### Projects
 
@@ -99,11 +114,12 @@ DELETE /api/Blogposts/{id}
 
 ### Authenticatie
 
+GET /auth/me
 POST /auth/register
 POST /auth/login
 POST /auth/logout
 
-## 6. Authenticatie en autorisatie
+## 7. Authenticatie en autorisatie
 
 De API gebruikt ASP.NET Core Identity voor registratie,
 inloggen en het beheren van gebruikersrollen.
@@ -126,6 +142,9 @@ Admin:
 Bij openbare registratie krijgt een nieuwe gebruiker
 automatisch de rol Gast.
 
+GET /auth/me geeft het e-mailadres en de rollen van de ingelogde gebruiker
+terug. Zonder geldige login geeft dit endpoint HTTP 401.
+
 De rechten worden gecontroleerd met authorization policies:
 
 CanEditPortfolio:
@@ -141,7 +160,7 @@ Bij onvoldoende rechten geeft de API:
 - 403 Forbidden als de gebruiker is ingelogd,
   maar niet de juiste rol heeft.
 
-## 7. Lokale testgebruikers
+## 8. Lokale testgebruikers
 
 Voor lokaal testen zijn Admin- en Editor-gebruikers beschikbaar.
 
@@ -167,7 +186,7 @@ Om een gebruiker lokaal de rol Editor of Admin te geven,
 wordt UserManager.AddToRoleAsync gebruikt. Publieke
 registratie kent nooit deze rollen toe.
 
-## 8. Integratietests
+## 9. Integratietests
 
 Het project PortfolioApi.Tests bevat automatische tests
 met xUnit en WebApplicationFactory.
@@ -202,7 +221,7 @@ dotnet test PortfolioApi.Tests/PortfolioApi.Tests.csproj
 
 De tests zijn opgebouwd volgens Arrange, Act en Assert.
 
-## 9. Validatie en foutafhandeling
+## 10. Validatie en foutafhandeling
 
 DTO's worden gebruikt om inkomende gegevens te valideren.
 

@@ -2,6 +2,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text;
+using System.Text.Json;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
 using PortfolioApi.Models;
@@ -11,6 +12,39 @@ namespace PortfolioApi.Tests;
 
 public class BeveiligingTests : TestBasis
 {
+    [Fact]
+    public async Task Me_ZonderLogin_Geeft401()
+    {
+        var response = await Client.GetAsync("/auth/me");
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Theory]
+    [InlineData("Gast")]
+    [InlineData("Editor")]
+    [InlineData("Admin")]
+    public async Task Me_MetLogin_GeeftEmailEnRollen(string rol)
+    {
+        await LoginAlsAsync(rol);
+
+        var response = await Client.GetAsync("/auth/me");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        var gebruiker = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.True(gebruiker.TryGetProperty("email", out var email));
+        Assert.False(string.IsNullOrWhiteSpace(email.GetString()));
+
+        var rollen = gebruiker.GetProperty("roles")
+            .EnumerateArray()
+            .Select(role => role.GetString() ?? string.Empty);
+
+        Assert.Contains(rol, rollen);
+        Assert.False(gebruiker.TryGetProperty("password", out _));
+        Assert.False(gebruiker.TryGetProperty("passwordHash", out _));
+    }
+
     // 1. Registratie geeft altijd de rol Gast.
     [Fact]
     public async Task Registratie_GeeftGastRol()
