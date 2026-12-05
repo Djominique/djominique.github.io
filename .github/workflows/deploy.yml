@@ -90,7 +90,7 @@ jobs:
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
 
       - name: Sign in to Azure Container Registry
-        run: az acr login --name acrportfoliodjominique
+        run: az acr login --name acrportfoliodjominique --suffix ddbnc7hjftbtdahh
 
       - name: Build and push Docker images
         run: |
