@@ -40,6 +40,7 @@ public class AuthController : ControllerBase
             email = user.Email,
             roles
         });
+
     }
 
     [HttpPost("register")]

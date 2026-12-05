@@ -3,6 +3,9 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
+    environment:
+      API_UPSTREAM: ${API_UPSTREAM:-api:8080}
+      API_SCHEME: ${API_SCHEME:-http}
     ports:
       - "8081:80"
     depends_on:
