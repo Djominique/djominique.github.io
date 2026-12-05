@@ -2,6 +2,9 @@ name: Test and build portfolio
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - feature/opdracht-6-docker-azure
 
 permissions:
   contents: read
