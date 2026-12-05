@@ -1,3 +1,5 @@
+using Azure.Identity;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
@@ -6,6 +8,30 @@ using PortfolioApi.Models;
 using PortfolioApi.Services;
 
 var builder = WebApplication.CreateBuilder(args);
+
+var dataProtection = builder.Services
+    .AddDataProtection()
+    .SetApplicationName("PortfolioApi");
+
+var dataProtectionBlobUri = builder.Configuration["DataProtection:BlobUri"];
+var dataProtectionManagedIdentityClientId =
+    builder.Configuration["DataProtection:ManagedIdentityClientId"];
+
+if (!string.IsNullOrWhiteSpace(dataProtectionBlobUri) &&
+    !string.IsNullOrWhiteSpace(dataProtectionManagedIdentityClientId))
+{
+    dataProtection.PersistKeysToAzureBlobStorage(
+        new Uri(dataProtectionBlobUri, UriKind.Absolute),
+        new ManagedIdentityCredential(
+            ManagedIdentityId.FromUserAssignedClientId(
+                dataProtectionManagedIdentityClientId)));
+}
+else if (!string.IsNullOrWhiteSpace(dataProtectionBlobUri) ||
+         !string.IsNullOrWhiteSpace(dataProtectionManagedIdentityClientId))
+{
+    throw new InvalidOperationException(
+        "Both DataProtection:BlobUri and DataProtection:ManagedIdentityClientId must be configured together.");
+}
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
