@@ -63,3 +63,52 @@ jobs:
         run: |
           docker build --file frontend/Dockerfile --tag portfolio-frontend:ci frontend
           docker build --file PortfolioApi/Dockerfile --tag portfolio-api:ci PortfolioApi
+
+  deploy:
+    needs: test-and-build
+    if: ${{ needs.test-and-build.result == 'success' && github.ref == 'refs/heads/feature/opdracht-6-docker-azure' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      REGISTRY: acrportfoliodjominique-ddbnc7hjftbtdahh.azurecr.io
+      IMAGE_TAG: ${{ github.sha }}
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Install Azure Container Apps CLI extension
+        run: az extension add --name containerapp --upgrade
+
+      - name: Sign in to Azure with GitHub OIDC
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Sign in to Azure Container Registry
+        run: az acr login --name acrportfoliodjominique
+
+      - name: Build and push Docker images
+        run: |
+          docker build --file PortfolioApi/Dockerfile --tag "$REGISTRY/portfolio-api:$IMAGE_TAG" PortfolioApi
+          docker push "$REGISTRY/portfolio-api:$IMAGE_TAG"
+          docker build --file frontend/Dockerfile --tag "$REGISTRY/portfolio-frontend:$IMAGE_TAG" frontend
+          docker push "$REGISTRY/portfolio-frontend:$IMAGE_TAG"
+
+      - name: Deploy API
+        run: |
+          az containerapp update \
+            --name ca-portfolio-api \
+            --resource-group rg-portfolio-wpfw \
+            --image "$REGISTRY/portfolio-api:$IMAGE_TAG"
+
+      - name: Deploy frontend
+        run: |
+          az containerapp update \
+            --name ca-portfolio-frontend \
+            --resource-group rg-portfolio-wpfw \
+            --image "$REGISTRY/portfolio-frontend:$IMAGE_TAG"
