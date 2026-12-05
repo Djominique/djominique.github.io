@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using PortfolioApi.Data;
 using PortfolioApi.Models;
@@ -12,7 +13,8 @@ builder.Services.AddSwaggerGen();
 
 builder.Services.AddDbContext<PortfolioDbContext>(options =>
     options.UseSqlServer(
-        builder.Configuration.GetConnectionString("DefaultConnection")
+        builder.Configuration.GetConnectionString("DefaultConnection"),
+        sqlServerOptions => sqlServerOptions.EnableRetryOnFailure()
     ));
 
 builder.Services.AddScoped<ProjectService>();
@@ -44,8 +46,29 @@ app.UseAuthorization();
 
 app.MapControllers();
 
+const int databaseStartupAttempts = 30;
 
-await DbSeeder.SeedAsync(app.Services);
+for (var attempt = 1; ; attempt++)
+{
+    try
+    {
+        await using var scope = app.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<PortfolioDbContext>();
+        await db.Database.MigrateAsync();
+        await DbSeeder.SeedAsync(app.Services);
+        break;
+    }
+    catch (SqlException exception) when (
+        exception.IsTransient && attempt < databaseStartupAttempts)
+    {
+        app.Logger.LogWarning(
+            exception,
+            "Database is not ready; retrying startup ({Attempt}/{MaxAttempts}).",
+            attempt,
+            databaseStartupAttempts);
+        await Task.Delay(TimeSpan.FromSeconds(2));
+    }
+}
 
 app.Run();
 

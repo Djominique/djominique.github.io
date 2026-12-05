@@ -3,6 +3,14 @@
 **/obj/
 **/node_modules/
 frontend/dist/
+**/TestResults/
+
+# Local environment variables (keep example files)
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.env
 
 # Visual Studio / VS Code lokale bestanden
 .vs/
