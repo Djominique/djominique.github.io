@@ -70,7 +70,7 @@ function HomePage() {
     <>
       <Navbar page="home" />
       <section>
-        <h1>Who Am I?</h1>
+        <h1>Who Am I? – Mijn Portfolio</h1>
       </section>
       <main className="about-layout">
         <aside className="profile-card">
