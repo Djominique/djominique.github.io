@@ -517,3 +517,53 @@ https://github.com/Djominique/djominique.github.io
 De uitwerking van deze opdracht staat op de branch:
 
 `feature/opdracht-6-docker-azure`
+
+## Docker Compose
+
+Naast de normale lokale ontwikkelomgeving kan de applicatie met Docker Compose worden gestart.
+
+Maak in de hoofdmap een `.env`-bestand aan op basis van `.env.example` en vervang de voorbeeldwaarden door sterke wachtwoorden.
+
+Start de drie containers met:
+
+```bash
+docker compose up --build -d
+```
+
+Hiermee worden de frontend, API en SQL Server gestart. De frontend is bereikbaar via `http://localhost:8081`.
+
+De API gebruikt Entity Framework Core om bij het opstarten de benodigde databasemigraties uit te voeren. Daarna worden de rollen Gast, Editor en Admin beschikbaar gemaakt en kunnen de ingestelde Admin- en Editor-testgebruikers worden aangemaakt.
+
+Controleren of alle containers draaien:
+
+```bash
+docker compose ps
+```
+
+Containers stoppen zonder het databasevolume te verwijderen:
+
+```bash
+docker compose down
+```
+
+De databasegegevens blijven behouden in het Docker-volume `portfolio_db_data`. Gebruik geen `docker compose down -v` wanneer deze gegevens bewaard moeten blijven.
+
+## Opnieuw publiceren naar Azure
+
+De applicatie wordt automatisch gepubliceerd met GitHub Actions.
+
+De workflow staat in `.github/workflows/deploy.yml`.
+
+Voor een nieuwe publicatie:
+
+1. Pas de code aan in VS Code.
+2. Controleer of de wijzigingen werken.
+3. Commit de wijzigingen.
+4. Push naar de branch `feature/opdracht-6-docker-azure`.
+5. Controleer onder GitHub Actions of de workflow succesvol is uitgevoerd.
+
+De workflow voert backendtests uit, bouwt de frontend en Dockerimages, publiceert de images naar Azure Container Registry en werkt de Azure Container Apps bij.
+
+Azure-instellingen en wachtwoorden worden via beveiligde configuratie en GitHub Actions-variabelen of -geheimen beschikbaar gemaakt.
+
+De Azure SQL-database staat los van de containers. Hierdoor blijven projecten, blogposts en gebruikers behouden bij een nieuwe deployment.
